@@ -1,4 +1,5 @@
 import io
+import re
 import time
 import wave
 from pathlib import Path
@@ -216,7 +217,10 @@ def test_local_samples(client, monkeypatch):
     for voice in client.get("/v1/voices").json():
         path = f"src/glaslab/samples/{voice['id']}.mp3"
         name = voice["name"]
-        assert f"| {name} | [▶ Listen]({path}) | `{voice['id']}` |" in readme
+        row = next(line for line in readme.splitlines() if line.startswith(f"| {name} |"))
+        _, _, sample, api_name, _ = (cell.strip() for cell in row.split("|"))
+        assert re.fullmatch(r"https://github\.com/user-attachments/assets/[0-9a-f-]{36}", sample)
+        assert api_name == f"`{voice['id']}`"
         response = client.get(voice["sample"])
         assert response.headers["content-type"] == "audio/mpeg"
         assert response.content == (root / path).read_bytes()
@@ -225,7 +229,6 @@ def test_local_samples(client, monkeypatch):
 
 def test_documented_voice_matches_api(client):
     import json
-    import re
 
     reference = Path(__file__).resolve().parents[1] / "docs/api.md"
     example = reference.read_text(encoding="utf-8").split("```json\n", 1)[1].split("```", 1)[0]

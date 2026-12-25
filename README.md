@@ -12,16 +12,16 @@ Send Bulgarian text and a voice name to the public API to get audio in MP3, WAV,
 
 > Ще бъдеш уникален феномен – на всеки фронт те очаква УАУ подем!
 
-Use the lowercase API name as the `voice` value in your request.
+Unmute the player to hear each sample. Use the lowercase API name as the `voice` value in your request.
 
 | Name | Sample | API name |
 |---|---|---|
-| Явор | [▶ Listen](src/glaslab/samples/yavor.mp3) | `yavor` |
-| Ники | [▶ Listen](src/glaslab/samples/niki.mp3) | `niki` |
-| Иво | [▶ Listen](src/glaslab/samples/ivo.mp3) | `ivo` |
-| Лора | [▶ Listen](src/glaslab/samples/lora.mp3) | `lora` |
-| Вера | [▶ Listen](src/glaslab/samples/vera.mp3) | `vera` |
-| Сияна | [▶ Listen](src/glaslab/samples/siyana.mp3) | `siyana` |
+| Явор | https://github.com/user-attachments/assets/cf8264f7-f97e-4744-a9b1-b7acf129cf0d | `yavor` |
+| Ники | https://github.com/user-attachments/assets/2de5c050-385a-404a-8744-ce19ca887d14 | `niki` |
+| Иво | https://github.com/user-attachments/assets/cafa9f6c-ebb2-4a09-b2d2-f55f8ce48eb1 | `ivo` |
+| Лора | https://github.com/user-attachments/assets/8724e6bb-ca78-4c6f-aa92-f7d0f3a0dd93 | `lora` |
+| Вера | https://github.com/user-attachments/assets/a478315c-20ef-406e-9e65-9273b91bdca1 | `vera` |
+| Сияна | https://github.com/user-attachments/assets/04d64935-f20d-4225-a2bf-b5698cb4d85a | `siyana` |
 
 ## curl
 
