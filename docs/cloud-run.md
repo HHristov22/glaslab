@@ -1,6 +1,14 @@
 # Deploy GlasLab to Google Cloud Run
 
-## Deploy or update the service
+## Automatic deployment from GitHub
+
+The Cloud Build trigger for this project builds the root `Dockerfile` when a commit reaches `main`, including a merged pull request. Opening a pull request alone does not deploy it.
+
+The Docker build runs Ruff lint and formatting checks, then runs the full pytest suite against the downloaded models. The integration tests synthesize speech with all six voices. A failed check stops the build before deployment, so the existing revision continues serving traffic. The final image excludes the test tools and test files.
+
+To run the same checks locally, run `docker build -t glaslab:local .` from the repository root. To investigate a failed deployment, open the Cloud Build log for the commit and find the first failing step.
+
+## Manual deployment from a ZIP archive
 
 1. Create a dedicated Google Cloud project with billing enabled, or select the existing project for an update.
 2. Select the same project in Cloud Shell and use **⋮ → Upload** to upload `glaslab-public-v0.1.0.zip`.

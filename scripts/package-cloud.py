@@ -23,6 +23,8 @@ files = [
     "docs/cloud-run.md",
     "pyproject.toml",
     "scripts/cloud-run.sh",
+    "scripts/package-cloud.py",
+    *(p.relative_to(root) for p in sorted((root / "tests").glob("*.py"))),
     "src/glaslab/models.json",
     *(p.relative_to(root) for p in sorted(package.glob("samples/*.mp3"))),
     *(p.relative_to(root) for p in sorted(package.glob("*.py"))),

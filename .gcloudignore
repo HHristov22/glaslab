@@ -12,3 +12,12 @@ src/glaslab/*
 !src/glaslab/models.json
 !src/glaslab/samples/
 !src/glaslab/samples/*.mp3
+!tests/
+tests/*
+!tests/*.py
+!docs/
+docs/*
+!docs/api.md
+!scripts/
+scripts/*
+!scripts/package-cloud.py
