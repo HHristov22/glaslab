@@ -5,3 +5,4 @@
 4. M6–M7 — одобрение, API и интеграционни проверки.
 
 Машина при старта — macOS 27.3 arm64, Apple M5 Pro, 24 GiB, GPU с 16 ядра, Metal 4, 617 GiB свободни. Системен Python 3.9.6, uv 0.13.14, Node 26.0.0, Docker 29.8.2, FFmpeg 9.0.2.
+M1 — PostgreSQL 17 работи на 127.0.0.1:5433. Alembic upgrade и check преминаха. hristo_bg е чернова.
