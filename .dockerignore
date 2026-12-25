@@ -1,0 +1,8 @@
+**
+!cloud-requirements.txt
+!pyproject.toml
+!README.md
+!src/glaslab/*.py
+!src/glaslab/models.json
+!src/glaslab/samples/
+!src/glaslab/samples/*.mp3

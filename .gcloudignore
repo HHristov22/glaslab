@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!.dockerignore
+!cloud-requirements.txt
+!README.md
+!pyproject.toml
+!src/
+src/*
+!src/glaslab/
+src/glaslab/*
+!src/glaslab/*.py
+!src/glaslab/models.json
+!src/glaslab/samples/
+!src/glaslab/samples/*.mp3
