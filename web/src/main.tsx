@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import {
   UsersRound,
+  LibraryBig,
   Mic2,
   Files,
   BrainCircuit,
@@ -22,6 +23,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { request, type State } from "./api";
+import { DataLibrary } from "./DataLibrary";
 import { Studio } from "./Studio";
 import { Import, Recordings, Voices } from "./Library";
 import { Training, Compare, Publish } from "./Models";
@@ -32,6 +34,7 @@ const pages = [
   ["voices", "Гласове", UsersRound],
   ["studio", "Студио", Mic2],
   ["recordings", "Записи", Files],
+  ["library", "Библиотека с данни", LibraryBig],
   ["training", "Обучение", BrainCircuit],
   ["compare", "Сравнение", Columns2],
   ["publish", "Публикуване", PackageOpen],
@@ -44,6 +47,7 @@ function App() {
   const [voiceId, setVoiceId] = useState(
     localStorage.getItem("voice") || "hristo_bg",
   );
+  const [preferredRevision, setPreferredRevision] = useState<string>();
   const [drawer, setDrawer] = useState(false);
   const [modal, setModal] = useState("");
   const [busy, setBusy] = useState(false);
@@ -78,7 +82,8 @@ function App() {
       window.removeEventListener("beforeunload", leave);
     };
   }, [busy]);
-  function choose(id: string) {
+  function choose(id: string, revision?: string) {
+    setPreferredRevision(revision);
     localStorage.setItem("voice", id);
     setVoiceId(id);
     setDrawer(false);
@@ -153,7 +158,7 @@ function App() {
           {pages.map(([id, name, Icon], i) => (
             <div key={id}>
               {i === 0 && <h3>Работна среда</h3>}
-              {i === 3 && <h3>Модели</h3>}
+              {id === "library" && <h3>Модели</h3>}
               <a
                 href={"#" + id}
                 aria-current={id === slug ? "page" : undefined}
@@ -220,7 +225,8 @@ function App() {
           </p>
         )}
         <div key={voice?.id}>
-          {(slug === "voices" || !voice) && (
+          {slug === "library" && <DataLibrary choose={choose} />}
+          {(slug === "voices" || (!voice && slug !== "library")) && (
             <Voices
               {...props}
               choose={choose}
@@ -233,7 +239,9 @@ function App() {
           )}
           {voice && slug === "recordings" && <Recordings {...props} />}
           {voice && slug === "training" && <Training {...props} />}
-          {voice && slug === "compare" && <Compare {...props} />}
+          {voice && slug === "compare" && (
+            <Compare {...props} preferredRevision={preferredRevision} />
+          )}
           {voice && slug === "publish" && <Publish {...props} />}
         </div>
         {modal === "keys" && (

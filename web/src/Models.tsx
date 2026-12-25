@@ -366,11 +366,19 @@ function Trial({
     </section>
   );
 }
-export function Compare({ data, voice }: ScreenProps) {
+export function Compare({
+  data,
+  voice,
+  preferredRevision,
+}: ScreenProps & { preferredRevision?: string }) {
   const prompts = data.prompts.filter((p) => p.split !== "train");
   const revisions = data.versions
     .filter((v) => v.voice_id === voice.id)
     .map((v) => v.revision);
+  const initial =
+    preferredRevision && revisions.includes(preferredRevision)
+      ? preferredRevision
+      : undefined;
   const [pair, setPair] = useState<{
     models: string[];
     prompt: string;
@@ -379,7 +387,14 @@ export function Compare({ data, voice }: ScreenProps) {
   const [revealed, reveal] = useState(false);
   return (
     <div className="stack">
-      <Preview revisions={["dimitar", ...revisions]} />
+      <Preview
+        key={initial || "dimitar"}
+        revisions={
+          initial
+            ? [initial, "dimitar", ...revisions.filter((r) => r !== initial)]
+            : ["dimitar", ...revisions]
+        }
+      />
       <section className="stack">
         <h2>Сляпо сравнение A/B</h2>
         {!revisions.length ? (
@@ -403,7 +418,7 @@ export function Compare({ data, voice }: ScreenProps) {
           >
             <label>
               Кандидат срещу Димитър
-              <select name="revision">
+              <select name="revision" key={initial} defaultValue={initial}>
                 {revisions.map((v) => (
                   <option key={v}>{v}</option>
                 ))}
