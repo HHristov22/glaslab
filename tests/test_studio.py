@@ -95,6 +95,12 @@ def test_split_and_queue(client, tmp_path):
     upload(client, "bg016", sample(520))
     dataset = client.post("/api/datasets", json={"voice_id": "alpha"}).json()
     assert dataset["count"] == 1
+    import zipfile
+
+    download = "/api/datasets/" + dataset["id"] + "/download"
+    with zipfile.ZipFile(io.BytesIO(client.get(download).content)) as archive:
+        assert len(archive.namelist()) == 7
+        assert archive.read("metadata.csv").count(b"|") == 1
     folder = tmp_path / "datasets" / dataset["id"]
     assert (folder / "metadata.csv").read_text() == r["id"] + "|" + r[
         "spoken_text"
@@ -110,7 +116,14 @@ def test_split_and_queue(client, tmp_path):
     }
     assert client.post("/api/jobs", json=job).status_code == 409
     job["voice_id"] = "alpha"
-    j = client.post("/api/jobs", json=job).json()
+    assert (
+        client.post(
+            "/api/jobs", json={**job, "output_name": "../../escape"}
+        ).status_code
+        == 422
+    )
+    j = client.post("/api/jobs", json={**job, "output_name": "probe"}).json()
+    assert j["id"].startswith("probe-")
     url = "/api/jobs/" + j["id"]
     assert client.post(url + "/stop").json()["status"] == "stopped"
     assert not worker.run_once()
@@ -119,6 +132,7 @@ def test_split_and_queue(client, tmp_path):
     assert client.delete("/api/voices/alpha").status_code == 409
     # Crash recovery must detect tampering before starting any optimizer.
     (folder / "metadata.csv").write_text("tampered")
+    assert client.get(download).status_code == 409
     assert worker.run_once()
     assert client.get("/api/state").json()["jobs"][0]["status"] == "failed"
     assert client.delete("/api/voices/alpha").is_success
@@ -188,3 +202,48 @@ def test_custom_script(client):
         "accepted"
     ]
     assert client.post("/api/datasets", json={"voice_id": "alpha"}).json()["count"] == 1
+
+
+def test_distinct_onnx_rollback(client):
+    """Use actual independent probe exports when the operator ran the ML checks."""
+    paths = []
+    for group in ("cpu-dimitar", "mps-dimitar"):
+        matches = list(storage.DATA.glob("probe-" + group + "-*/export/model.onnx"))
+        if not matches:
+            pytest.skip("Run both technical probes first")
+        paths.append(matches[0])
+    paths.append(app.base / "model.onnx")
+    assert len({corpus.digest(p.read_bytes()) for p in paths}) == 3
+    headers = {"X-API-Key": os.environ["GLASLAB_KEY"]}
+
+    def speak(rev):
+        response = client.post(
+            "/v1/tts",
+            headers=headers,
+            json={
+                "voice": rev.split("-")[0],
+                "revision": rev,
+                "text": "Навън светят фенери.",
+            },
+        )
+        assert (
+            response.status_code == 200 and response.headers["X-Model-Revision"] == rev
+        )
+        with wave.open(io.BytesIO(response.content)) as wav:
+            assert wav.getparams()[:3] == (1, 2, 24000) and wav.getnframes() > 0
+
+    for rev, source in zip(("alpha-1", "beta-1", "beta-2"), paths, strict=True):
+        with app.db.begin() as c:
+            c.execute(
+                storage.versions.insert().values(
+                    id=rev, voice_id=rev.split("-")[0], revision=rev, approved=True
+                )
+            )
+        app.model_file(rev).parent.parent.mkdir(parents=True)
+        app.model_file(rev).parent.symlink_to(source.parent, target_is_directory=True)
+        assert client.post("/api/versions/" + rev + "/activate").is_success
+        speak(rev)
+    assert client.post("/api/versions/beta-1/activate").is_success
+    speak("beta-1")
+    assert client.post("/api/voices/beta/deactivate").is_success
+    speak("alpha-1")

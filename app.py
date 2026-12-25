@@ -424,6 +424,7 @@ def freeze(body: Owner):
 
 
 class Training(Owner):
+    output_name: str = Field(default="", pattern=r"^[a-z0-9_]{0,32}$")
     dataset_id: str
     base: Literal["scratch", "dimitar"]
     device: Literal["cpu", "mps", "cuda"]
@@ -444,7 +445,7 @@ def enqueue(body: Training):
             "Липсва базовият checkpoint. Изпълнете подготовката на Piper.",
             409,
         )
-        id = uid()
+        id = (body.output_name + "-" if body.output_name else "") + uid()
         folder = DATA / "runs" / id
         folder.mkdir(parents=True)
         config = dict(
@@ -453,7 +454,11 @@ def enqueue(body: Training):
             manifest_sha256=d["digest"],
         )
         (folder / "config.json").write_text(json.dumps(config, indent=2))
-        c.execute(jobs.insert().values(id=id, **body.model_dump(), status="queued"))
+        c.execute(
+            jobs.insert().values(
+                id=id, **body.model_dump(exclude={"output_name"}), status="queued"
+            )
+        )
         return get(c, jobs, id)
 
 
@@ -595,4 +600,42 @@ def download(revision: str):
         output.getvalue(),
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{revision}.zip"'},
+    )
+
+
+@app.get("/api/datasets/{id}/download")
+def download_dataset(id: str):
+    from tempfile import TemporaryFile
+    from fastapi.responses import StreamingResponse
+    from worker import verify_dataset
+
+    with db.connect() as c:
+        dataset = get(c, datasets, id)
+    folder = DATA / "datasets" / id
+    try:
+        verify_dataset(folder, dataset["digest"])
+    except (OSError, ValueError, KeyError):
+        raise HTTPException(409, "Нарушена цялост на корпуса.") from None
+
+    def chunks():
+        with TemporaryFile(dir=DATA) as stream:
+            with zipfile.ZipFile(stream, "w") as archive:
+                for name in (
+                    "metadata.csv",
+                    "validation.csv",
+                    "test.csv",
+                    "manifest.json",
+                ):
+                    archive.write(folder / name, name)
+                for member in dataset["members"]:
+                    path = "wav/" + member + ".wav"
+                    archive.write(folder / path, path)
+            stream.seek(0)
+            while chunk := stream.read(1024 * 1024):
+                yield chunk
+
+    return StreamingResponse(
+        chunks(),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="glaslab-{id}.zip"'},
     )

@@ -79,6 +79,11 @@ def _load(model: Path, model_time: int, config_time: int) -> PiperVoice:
     if model == BASE / "model.onnx":
         for name in ("model.onnx", "model.onnx.json"):
             verify(BASE / name, *FILES[name][1:])
+    else:
+        manifest = json.loads((model.parent / "manifest.json").read_text())
+        for name in ("model.onnx", "model.onnx.json"):
+            asset = model.parent / name
+            verify(asset, asset.stat().st_size, manifest["files"][name])
     config = json.loads(Path(str(model) + ".json").read_text())
     if (
         config["num_speakers"] != 1

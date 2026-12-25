@@ -28,7 +28,25 @@ function Run({ job: j }: { job: Job }) {
         {p.loss?.toLocaleString("bg") ?? "—"} · Време{" "}
         {p.seconds == null ? "—" : time(p.seconds)}
       </p>
-      <p>Последна контролна точка · {p.checkpoint || "Няма"}</p>
+      {p.loss_d != null && (
+        <p>
+          Загуба на дискриминатора · {p.loss_d.toFixed(3)} · Мел-спектър ·{" "}
+          {p.mel?.toFixed(3)}
+        </p>
+      )}
+      {p.max_rss_bytes != null && (
+        <small>
+          Пик на паметта на процеса · {(p.max_rss_bytes / 1e9).toFixed(2)} GB
+          {p.mps_driver_bytes != null &&
+            " · MPS драйвер · " + (p.mps_driver_bytes / 1e9).toFixed(2) + " GB"}
+          {p.cuda_peak_bytes != null &&
+            " · Пик на CUDA · " + (p.cuda_peak_bytes / 1e9).toFixed(2) + " GB"}
+        </small>
+      )}
+      <p>
+        Последна контролна точка · {p.checkpoint || "Няма"}{" "}
+        {p.checkpoint_step ? "· стъпка " + p.checkpoint_step : ""}
+      </p>
       {p.error && <p role="alert">{p.error}</p>}
       {action.error && <p role="alert">{action.error.message}</p>}
       {["queued", "running"].includes(j.status) && (
@@ -87,6 +105,7 @@ export function Training({ data, voice }: ScreenProps) {
               {
                 voice_id: voice.id,
                 dataset_id: form.get("dataset_id"),
+                output_name: form.get("output_name"),
                 base: form.get("base"),
                 device: form.get("device"),
                 epochs: Number(form.get("epochs")),
@@ -147,10 +166,20 @@ export function Training({ data, voice }: ScreenProps) {
                 required
               />
             </label>
+            <label>
+              Изходна папка в private/runs
+              <input
+                name="output_name"
+                maxLength={32}
+                pattern="[a-z0-9_]*"
+                placeholder="Например test_01"
+                title="Малки латински букви, цифри и долна черта"
+              />
+            </label>
           </div>
           <small>
-            Всяка сесия получава отделна папка в private/runs. Една епоха служи
-            за проверка на процеса.
+            Към името се добавя уникален номер. Всяка сесия получава отделна
+            папка в private/runs. Една епоха служи за проверка на процеса.
           </small>
           <button
             className="primary"

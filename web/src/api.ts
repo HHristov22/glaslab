@@ -40,6 +40,12 @@ export type Job = {
     step?: number;
     epoch?: number;
     loss?: number;
+    loss_d?: number;
+    mel?: number;
+    checkpoint_step?: number;
+    max_rss_bytes?: number;
+    mps_driver_bytes?: number;
+    cuda_peak_bytes?: number;
     seconds?: number;
     checkpoint?: string;
     error?: string;

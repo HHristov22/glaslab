@@ -8,3 +8,5 @@ GET /demo WAV. POST /compare {revision:'dimitar' or version revision,prompt_id:e
 POST /versions/{revision}/approve or /activate (also rollback). GET /versions/{revision}/download zip. POST /voices/{id}/deactivate.
 
 Voice payloads accept an optional avatar string up to 12 characters. PATCH /recordings/{id} {spoken_text} resets acceptance until review. POST /prompts {voice_id,display_text,spoken_text} adds a private training prompt, returned in state with voice_id. Filter custom prompts by voice_id. Shared evaluation prompts cannot be added as training texts.
+
+GET /datasets/{id}/download returns the verified private corpus ZIP. POST /jobs optionally accepts output_name (up to 32 lowercase ASCII letters, digits and underscores). The server appends an immutable random run ID inside private/runs. progress also reports loss_d, mel, checkpoint_step, max_rss_bytes and device-specific memory counters.
