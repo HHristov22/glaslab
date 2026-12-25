@@ -138,7 +138,12 @@ def run_once():
 
 
 if __name__ == "__main__":
+    import threading
+
+    import library
+
     os.umask(0o077)
+    threading.Thread(target=library.run, daemon=True, name="library-import").start()
     while True:
         try:
             if not run_once():

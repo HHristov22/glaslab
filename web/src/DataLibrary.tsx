@@ -32,10 +32,12 @@ function Card({
 }: {
   item: SourceItem;
   choose: Choose;
-  start: (ids: string[]) => void;
+  start: (ids: string[], limit?: number) => void;
   locked: boolean;
 }) {
   const { status, voice_id, revision } = item;
+  const [effect, setEffect] = useState(false);
+  const [cap, setCap] = useState(0);
   const progress = item.limit > 0;
   const completed = status === "completed";
   const retry = status === "failed" && !item.job_id;
@@ -113,18 +115,52 @@ function Card({
           <audio
             key={revision}
             aria-label={"Проба на " + item.name}
-            src={item.preview}
+            src={effect && item.styled ? item.styled : item.preview}
             controls
-            preload="none"
+            preload="metadata"
           />
+          {item.styled && (
+            <label className="row mt-2">
+              <input
+                type="checkbox"
+                checked={effect}
+                onChange={(e) => setEffect(e.target.checked)}
+              />
+              Ефект за персонажа
+            </label>
+          )}
+          {effect && (
+            <small>
+              Допълнителна обработка само за прослушване. Не е част от ONNX.
+            </small>
+          )}
         </div>
+      )}
+      {(completed || retry || status === "available") && (
+        <label className="row source-limit">
+          Записи за следващото обучение
+          <select
+            aria-label={"Брой записи за " + item.name}
+            value={cap || item.limit}
+            disabled={locked}
+            onChange={(e) => setCap(Number(e.target.value))}
+          >
+            {Array.from(new Set([item.limit, 24, 32, 64, 96, 128, 192]))
+              .sort((a, b) => a - b)
+              .map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+          </select>
+        </label>
       )}
       <div className="row flex-wrap mt-auto dataset-actions">
         {(status === "available" || retry || completed) && (
           <button
             className={completed ? "" : "accept"}
             disabled={locked}
-            onClick={() => start([item.id])}
+            onClick={() => start([item.id], cap || item.limit)}
           >
             <Play />
             {retry
@@ -172,8 +208,8 @@ export function DataLibrary({ choose }: { choose: Choose }) {
     retry: 1,
   });
   const start = useMutation({
-    mutationFn: async (ids: string[]) => {
-      await request("/library/start", { ids });
+    mutationFn: async (payload: { ids: string[]; limit?: number }) => {
+      await request("/library/start", payload);
     },
     onSuccess: async () => {
       await Promise.all(
@@ -213,7 +249,7 @@ export function DataLibrary({ choose }: { choose: Choose }) {
         <button
           className="primary"
           disabled={locked || !all.length}
-          onClick={() => start.mutate(all)}
+          onClick={() => start.mutate({ ids: all })}
         >
           <Play />
           {start.isPending
@@ -224,8 +260,8 @@ export function DataLibrary({ choose }: { choose: Choose }) {
         </button>
       </section>
       <p className="dataset-note">
-        Персонажите с източник „Димитър · CC0“ използват записи на един и същ
-        говорител с променена височина на гласа и темпо.
+        Дядо Коледа, Елф, Орион и Искра използват записи на един и същ говорител
+        с променена височина на гласа и темпо.
       </p>
       {catalog.error && (
         <p role="alert">
@@ -264,7 +300,7 @@ export function DataLibrary({ choose }: { choose: Choose }) {
             key={item.id}
             item={item}
             choose={choose}
-            start={start.mutate}
+            start={(ids, limit) => start.mutate({ ids, limit })}
             locked={locked}
           />
         ))}

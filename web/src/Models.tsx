@@ -237,9 +237,12 @@ function Player({ blob, heard }: { blob: Blob; heard?: () => void }) {
 }
 function Preview({ revisions }: { revisions: string[] }) {
   const [revision, setRevision] = useState(revisions[0]);
+  const [effect, setEffect] = useState(false);
+  const character = /^(santa|elf|orion|spark)_bg-/.test(revision);
   const [text, setText] = useState("Днес те чака чудесна изненада!");
   const audio = useMutation({
-    mutationFn: () => sound("/preview", { revision, text }),
+    mutationFn: () =>
+      sound("/preview", { revision, text, effect: character && effect }),
   });
   return (
     <section className="stack">
@@ -251,6 +254,7 @@ function Preview({ revisions }: { revisions: string[] }) {
           value={revision}
           onChange={(e) => {
             setRevision(e.target.value);
+            setEffect(false);
             audio.reset();
           }}
         >
@@ -273,6 +277,20 @@ function Preview({ revisions }: { revisions: string[] }) {
           maxLength={400}
         />
       </label>
+      {character && (
+        <label className="row">
+          <input
+            type="checkbox"
+            checked={effect}
+            disabled={audio.isPending}
+            onChange={(e) => {
+              setEffect(e.target.checked);
+              audio.reset();
+            }}
+          />
+          Ефект за персонажа · само за прослушване, извън ONNX
+        </label>
+      )}
       <button
         disabled={audio.isPending || !text.trim()}
         onClick={() => audio.mutate()}

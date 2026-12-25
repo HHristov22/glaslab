@@ -247,3 +247,113 @@ def test_distinct_onnx_rollback(client):
     speak("beta-1")
     assert client.post("/api/voices/beta/deactivate").is_success
     speak("alpha-1")
+
+
+def test_library_rejects_unknown_or_unlicensed_and_duplicate_ids(client):
+    url = "/api/library/start"
+    for ids in (
+        ["freeman"],
+        ["santa_bg", "maravilya"],
+        ["../../bad"],
+        ["elf_bg", "elf_bg"],
+        ["hristo_bg"],
+    ):
+        assert client.post(url, json={"ids": ids}).status_code == 422
+    data = client.get("/api/library").json()
+    assert not data["busy"]
+    assert sum(i["status"] == "waiting" for i in data["items"]) == 3
+    assert client.post(url, json={"ids": ["santa_bg", "elf_bg"]}).status_code == 202
+    assert client.post(url, json={"ids": ["spark_bg", "elf_bg"]}).status_code == 409
+    state = client.get("/api/library").json()
+    assert state["busy"]
+    assert [i["id"] for i in state["items"] if i["status"] == "queued"] == [
+        "santa_bg",
+        "elf_bg",
+    ]
+
+
+def test_library_recovers_and_queues_independent_corpora(client, monkeypatch, tmp_path):
+    import dataclasses
+
+    from sqlalchemy import update
+
+    import library
+
+    for key in ("santa_bg", "elf_bg"):
+        monkeypatch.setitem(
+            library.PROFILES, key, dataclasses.replace(library.PROFILES[key], count=1)
+        )
+    # QA tone only exercises the importer. These jobs never run.
+    source = sample()
+    monkeypatch.setattr(
+        library,
+        "clips",
+        lambda _: iter([("take.wav", "Тук има един тестов запис.", source)]),
+    )
+    monkeypatch.setattr(app, "base", tmp_path)
+    (tmp_path / "base.ckpt").touch()
+    assert client.post(
+        "/api/library/start", json={"ids": ["santa_bg", "elf_bg"]}
+    ).is_success
+    with app.db.begin() as c:
+        c.execute(
+            update(storage.imports)
+            .where(storage.imports.c.id == "santa_bg")
+            .values(status="importing")
+        )
+    assert library.once(app)
+    assert library.once(app)
+    assert not library.once(app)
+    state = client.get("/api/state").json()
+    assert len(state["jobs"]) == len(state["datasets"]) == len(state["recordings"]) == 2
+    assert {r["original_hash"] for r in state["recordings"]} == {corpus.digest(source)}
+    assert len({r["digest"] for r in state["recordings"]}) == 2
+    for j in state["jobs"]:
+        assert j["status"] == "queued"
+        assert (
+            next(d for d in state["datasets"] if d["id"] == j["dataset_id"])["voice_id"]
+            == j["voice_id"]
+        )
+    assert (
+        client.post("/api/library/start", json={"ids": ["elf_bg"]}).status_code == 409
+    )
+    assert client.get("/api/library/elf_bg/sample?revision=missing").status_code == 404
+
+
+def test_library_preserves_unrelated_voice_and_continues(client, monkeypatch):
+    import library
+
+    client.post(
+        "/api/voices", json={"id": "elf_bg", "name": "Стар запис", "origin": "Private"}
+    )
+    assert client.post(
+        "/api/library/start", json={"ids": ["elf_bg", "spark_bg"]}
+    ).is_success
+    monkeypatch.setattr(library, "clips", lambda _: iter([]))
+    assert library.once(app) and library.once(app)
+    assert not library.once(app)
+    state = client.get("/api/state").json()
+    assert not state["jobs"]
+    assert (
+        next(v["name"] for v in state["voices"] if v["id"] == "elf_bg") == "Стар запис"
+    )
+    assert (
+        sum(r["status"] == "failed" for r in client.get("/api/library").json()["items"])
+        == 2
+    )
+
+
+def test_library_limit_and_effect_boundaries(client):
+    url = "/api/library/start"
+    for cap in (0, -1, 193, True, "12"):
+        assert (
+            client.post(url, json={"ids": ["santa_bg"], "limit": cap}).status_code
+            == 422
+        )
+    assert client.post(url, json={"ids": ["santa_bg"], "limit": 96}).status_code == 202
+    status = client.get("/api/library").json()["items"][0]
+    assert status["limit"] == 96
+    assert not status["preview"] and not status["styled"]
+    assert (
+        client.get("/api/library/danailov/sample?revision=dimitar").status_code == 404
+    )

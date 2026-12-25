@@ -115,3 +115,11 @@ custom_prompts = table(
     C("canonical", S, nullable=False),
     UniqueConstraint("voice_id", "canonical"),
 )
+
+imports = table(
+    "library_imports",
+    C("target", Integer),
+    C("status", S, nullable=False),
+    C("job_id", S),
+    C("error", S),
+)

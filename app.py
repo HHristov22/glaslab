@@ -2,6 +2,7 @@ import io
 import json
 import os
 import shutil
+import sys
 import zipfile
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -15,6 +16,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import inference
+import library
 from corpus import decode, identity, normalize, prompts, snapshot
 from storage import (
     DATA,
@@ -206,6 +208,16 @@ def edit(id: str, body: Voice):
 def remove_voice(id: str):
     with db.begin() as c:
         get(c, voices, id, True)
+        require(
+            not c.scalar(
+                select(library.imports.c.id).where(
+                    library.imports.c.id == id,
+                    library.imports.c.status.in_(("queued", "importing")),
+                )
+            ),
+            "Изчакайте края на импорта.",
+            409,
+        )
         runs = rows(c, jobs, jobs.c.voice_id == id)
         require(
             all(j["status"] in ("failed", "completed", "stopped") for j in runs),
@@ -228,6 +240,7 @@ def remove_voice(id: str):
                 )
             )
         )
+        c.execute(delete(library.imports).where(library.imports.c.id == id))
         c.execute(delete(voices).where(voices.c.id == id))
     for p in paths:
         if p.exists():
@@ -435,31 +448,33 @@ class Training(Owner):
 @app.post("/api/jobs")
 def enqueue(body: Training):
     with db.begin() as c:
-        get(c, voices, body.voice_id, True)
-        d = get(c, datasets, body.dataset_id)
-        require(
-            d["voice_id"] == body.voice_id, "Корпусът принадлежи на друг глас.", 409
+        return queue_training(c, body)
+
+
+def queue_training(c, body):
+    get(c, voices, body.voice_id, True)
+    d = get(c, datasets, body.dataset_id)
+    require(d["voice_id"] == body.voice_id, "Корпусът принадлежи на друг глас.", 409)
+    require(
+        body.base != "dimitar" or (base / "base.ckpt").exists(),
+        "Липсва базовият checkpoint. Изпълнете подготовката на Piper.",
+        409,
+    )
+    id = (body.output_name + "-" if body.output_name else "") + uid()
+    folder = DATA / "runs" / id
+    folder.mkdir(parents=True)
+    config = dict(
+        **body.model_dump(),
+        dataset=str(DATA / "datasets" / body.dataset_id),
+        manifest_sha256=d["digest"],
+    )
+    (folder / "config.json").write_text(json.dumps(config, indent=2))
+    c.execute(
+        jobs.insert().values(
+            id=id, **body.model_dump(exclude={"output_name"}), status="queued"
         )
-        require(
-            body.base != "dimitar" or (base / "base.ckpt").exists(),
-            "Липсва базовият checkpoint. Изпълнете подготовката на Piper.",
-            409,
-        )
-        id = (body.output_name + "-" if body.output_name else "") + uid()
-        folder = DATA / "runs" / id
-        folder.mkdir(parents=True)
-        config = dict(
-            **body.model_dump(),
-            dataset=str(DATA / "datasets" / body.dataset_id),
-            manifest_sha256=d["digest"],
-        )
-        (folder / "config.json").write_text(json.dumps(config, indent=2))
-        c.execute(
-            jobs.insert().values(
-                id=id, **body.model_dump(exclude={"output_name"}), status="queued"
-            )
-        )
-        return get(c, jobs, id)
+    )
+    return get(c, jobs, id)
 
 
 @app.post("/api/jobs/{id}/{action}")
@@ -502,6 +517,7 @@ def resolve(revision):
 
 
 class Preview(Data):
+    effect: bool = False
     revision: str
     text: str = Field(min_length=1, max_length=400)
 
@@ -526,9 +542,13 @@ def preview(body: Preview):
         inference.plain_text(body.text)
     except ValueError as exc:
         raise HTTPException(422, str(exc))
-    return Response(
-        inference.synth(resolve(body.revision), body.text), media_type="audio/wav"
-    )
+    audio = inference.synth(resolve(body.revision), body.text)
+    if body.effect:
+        with db.connect() as c:
+            profile = library.PROFILES.get(version(c, body.revision)["voice_id"])
+        require(profile and profile.pitch != 1, "Няма ефект за този глас.", 422)
+        audio, _ = library.character_effect(audio, profile)
+    return Response(audio, media_type="audio/wav")
 
 
 @app.post("/api/compare")
@@ -606,7 +626,9 @@ def download(revision: str):
 @app.get("/api/datasets/{id}/download")
 def download_dataset(id: str):
     from tempfile import TemporaryFile
+
     from fastapi.responses import StreamingResponse
+
     from worker import verify_dataset
 
     with db.connect() as c:
@@ -639,3 +661,46 @@ def download_dataset(id: str):
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="glaslab-{id}.zip"'},
     )
+
+
+class LibraryStart(Data):
+    limit: int | None = Field(default=None, ge=8, le=192, strict=True)
+    ids: list[str] = Field(min_length=1, max_length=12)
+
+
+@app.get("/api/library")
+def library_state():
+    return library.catalog(sys.modules[__name__])
+
+
+@app.post("/api/library/start", status_code=202)
+def start_library(body: LibraryStart):
+    return library.submit(sys.modules[__name__], body.ids, body.limit)
+
+
+@app.get("/api/library/{id}/sample")
+def library_audio(id: str, revision: str, effect: bool = False):
+    require(id in library.PROFILES)
+    with db.connect() as c:
+        r = version(c, revision)
+        require(r["voice_id"] == id)
+        folder = model_file(r["id"]).parent.parent
+    path = folder / "sample.wav"
+    if not path.exists():
+        wav, _, _ = inference.comparison(
+            folder / "export/model.onnx", evaluation("bg015")
+        )
+        tmp = folder / (uid() + ".tmp")
+        tmp.write_bytes(wav)
+        tmp.replace(path)
+    if effect:
+        profile = library.PROFILES[id]
+        require(profile.pitch != 1, "Няма ефект за този глас.", 422)
+        styled = folder / "sample-styled.wav"
+        if not styled.exists():
+            audio, _ = library.character_effect(path.read_bytes(), profile)
+            tmp = folder / (uid() + ".tmp")
+            tmp.write_bytes(audio)
+            tmp.replace(styled)
+        path = styled
+    return FileResponse(path, media_type="audio/wav")

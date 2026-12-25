@@ -19,6 +19,7 @@ export type SourceItem = {
   step: number | null;
   revision: string | null;
   preview: string | null;
+  styled?: string | null;
 };
 export type Catalog = { items: SourceItem[]; busy: boolean };
 
