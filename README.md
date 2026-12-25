@@ -1,40 +1,88 @@
 # GlasLab
 
-[Отвори студиото](http://127.0.0.1:5190/#studio) · [Чуй Димитър](http://127.0.0.1:8010/api/demo) · [Провери API](http://127.0.0.1:8010/health)
+GlasLab turns Bulgarian text into speech with three male and three female voices. Listen to the same sentence in each voice below, then choose one for your narration, announcements, or app.
 
-GlasLab е локално студио за български гласове. Всеки говорител има постоянен идентификатор, отделен корпус, сесии за обучение и версии на модела. „Христо“ (`hristo_bg`) започва като чернова без записи. Външният модел Димитър е готов за сравнение.
+Send Bulgarian text and a voice name to the public API to get audio in MP3, WAV, Opus, or PCM. You can adjust the speaking speed, pitch, and pauses, stream audio as it’s generated, or submit several texts in one request.
 
-## Първи запис
+**No account or API key is required.**
 
-1. Отвори студиото в Chrome на този Mac. Избери „Христо“ и „За обучение“. Седни в тиха стая и дръж микрофона на около 15–20 см леко встрани от устата. Изключи музиката и звуковите ефекти.
-2. Натисни **Запиши** и разреши достъп до микрофона. Изчакай да тръгне таймерът. След кратка пауза кажи „Добро утро! Готови ли сме за новия ден?“. Остави още половин секунда и натисни **Спри**.
-3. Натисни **Чуй**. Ако началото липсва, чува се шум или си сбъркал дума, избери **Повтори**. Ако записът е добър, провери изговорения текст и избери **Приеми**. Изчакай потвърждението преди презареждане. Запазват се приетите записи и позицията в списъка. Непредаденият запис остава само в текущия раздел.
-4. Направи 10–15 кратки записа със същото разстояние и сила. В [Записи](http://127.0.0.1:5190/#recordings) прослушай съмнителните и поправи транскрипциите. Провери числата и ударенията на слух. Не разчитай на автоматично разпознаване на реч.
-5. Избери **Създай версия на корпуса**. В [Обучение](http://127.0.0.1:5190/#training) провери корпуса, избери Димитър, CPU, една епоха и партида 1. Това е техническа проверка. За по-сериозен опит планирай около 1–2 часа чиста реч и добавяй нови изречения с „+“ до „Реплики“.
-6. В [Сравнение](http://127.0.0.1:5190/#compare) пробвай нов текст и слепи A/B оценки. В [Публикуване](http://127.0.0.1:5190/#publish) можеш да изтеглиш ONNX пакета. След лично прослушване одобри и активирай избраната версия за локалния API. За връщане активирай предишна одобрена версия.
-7. За следващ говорител избери [Гласове](http://127.0.0.1:5190/#voices) → **Нов глас**. Запиши произхода и обхвата на разрешението. Използвай само собствени записи или записи с изрично разрешение. Другите гласове остават непроменени.
+**[API documentation](docs/api.md)** · [Voice list](https://glaslab-840583036406.europe-west1.run.app/v1/voices) · [Service status](https://glaslab-840583036406.europe-west1.run.app/health)
 
-При отказ на достъп разреши микрофона за адреса на студиото в браузъра и за браузъра в настройките на macOS за поверителност. Презареди страницата. За групов импорт използвай файлове като `bg001.wav`, `bg002.wav` и CSV в UTF-8 с колони `id,spoken_text`. Виж [началните реплики](prompts.csv). Един приет дубъл на реплика влиза в следващата версия. Предишните дубли остават за преглед.
+## Voices
 
-## Стартиране
+> Ще бъдеш уникален феномен – на всеки фронт те очаква УАУ подем!
 
-Изискват се Docker с Compose, uv, Node и npm, FFmpeg, curl, OpenSSL, lsof, C компилатор и нативна Python среда. Включи Docker. От корена на проекта при първа инсталация изпълни следното.
+Use the lowercase API name as the `voice` value in your request.
 
-```sh
-./scripts/setup.sh --training
-./scripts/start.sh
+| Name | Sample | API name |
+|---|---|---|
+| [Явор](src/glaslab/samples/yavor.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/yavor.mp3" aria-label="Явор"></audio> | `yavor` |
+| [Ники](src/glaslab/samples/niki.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/niki.mp3" aria-label="Ники"></audio> | `niki` |
+| [Иво](src/glaslab/samples/ivo.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/ivo.mp3" aria-label="Иво"></audio> | `ivo` |
+| [Лора](src/glaslab/samples/lora.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/lora.mp3" aria-label="Лора"></audio> | `lora` |
+| [Вера](src/glaslab/samples/vera.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/vera.mp3" aria-label="Вера"></audio> | `vera` |
+| [Сияна](src/glaslab/samples/siyana.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/siyana.mp3" aria-label="Сияна"></audio> | `siyana` |
+
+## curl
+
+[Request parameters, defaults, and limits](docs/api.md#speech-parameters)
+
+```bash
+curl -fsS https://glaslab-840583036406.europe-west1.run.app/v1/speech \
+  -H 'Content-Type: application/json' \
+  -d '{"voice":"lora","text":"Ще бъдеш уникален феномен – на всеки фронт те очаква УАУ подем!","format":"mp3"}' \
+  -o speech.mp3
 ```
 
-На подготвения Mac след рестарт е достатъчна втората команда. Остави терминала отворен. При работа само със записи и базов синтез можеш да пропуснеш флага за обучение при инсталация. Ако променяш интерфейса, обнови пакета с `npm --prefix web run build`. След като спреш активното обучение от екрана и видиш „Спряно“, Ctrl+C спира услугите в терминала. За спиране на отделната база използвай `docker compose stop`. Не изтривай тома с данните.
+## Python
 
-## Поверителност
+```python
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
 
-Приложението е за един доверен локален потребител. Не пренасочвай портове и не отваряй достъп от мрежата. Файловете в `private/`, тайните в `.env` и томът на PostgreSQL са извън Git. Направи частно резервно копие на трите заедно при спрени задачи. Изтеглените архиви съдържат лични данни или модели. Пази ги отделно. Изтриването на глас премахва неговите локални копия в студиото, без да засяга изнесени архиви и резервни копия.
+payload = {
+    "voice": "yavor",
+    "text": "Ще бъдеш уникален феномен – на всеки фронт те очаква УАУ подем!",
+    "format": "wav",
+}
+request = Request(
+    "https://glaslab-840583036406.europe-west1.run.app/v1/speech",
+    data=json.dumps(payload).encode(),
+    headers={"Content-Type": "application/json"},
+)
+with urlopen(request, timeout=300) as response:
+    Path("speech.wav").write_bytes(response.read())
+```
 
-[Архитектура](docs/architecture.md) · [Обучение и CUDA](docs/training.md) · [Права и произход](docs/licensing.md) · [Локален API и интеграция](docs/integration.md) · [Проверки](docs/testing.md) · [Напредък](PROGRESS.md)
+## JavaScript (Node.js)
 
-## Обучение без микрофон
+```javascript
+import { writeFile } from "node:fs/promises";
 
-Отвори [Библиотека с данни](http://127.0.0.1:5190/#library). В „Обучени“ можеш да чуеш една и съща реплика от всички кандидати. При персонажите отметката „Ефект за персонажа“ променя височината и темпото само за прослушване. Избери „Сравни“ за свой текст и сляп тест без ефекти. „Сесии“ показва конкретните стъпки, паметта и контролния файл.
+const response = await fetch("https://glaslab-840583036406.europe-west1.run.app/v1/speech", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    voice: "yavor",
+    text: "Ще бъдеш уникален феномен – на всеки фронт те очаква УАУ подем!",
+    format: "wav"
+  })
+});
 
-За по-голяма проба избери броя записи върху картата и натисни „Обучи отново“. Всяко стартиране прави нова версия от базовия checkpoint. Старите версии се пазят. „Обучи всички налични“ взема само свободните профили без завършено обучение. [Източници и резултати](docs/library.md).
+if (!response.ok) {
+  throw new Error(`GlasLab ${response.status} — ${await response.text()}`);
+}
+
+await writeFile("speech.wav", new Uint8Array(await response.arrayBuffer()));
+```
+
+## Options and limits
+
+- **Text** — Send up to 4,000 characters in `text`. Split longer passages into separate requests at paragraph breaks.
+- **Format** — Set `format` to `mp3` (default), `wav`, `opus`, or `pcm`. Match the file extension to the format.
+- **Speed** — Set `speed` between 0.5 and 2. The default of 1 keeps the voice’s natural pace.
+- **Invalid request** — If you receive `422`, check the text, voice name, and options.
+- **Rate limit** — Each instance allows 20 synthesis requests per minute across all users. For `429`, follow the [retry guidance](docs/api.md#errors).
+
+[Streaming](docs/api.md#audio-formats-and-streaming) · [Batch requests](docs/api.md#batch-requests)
