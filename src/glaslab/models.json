@@ -1,0 +1,132 @@
+[
+  {
+    "path": "bgmtts3_fast/sound.fp16.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3-fast/resolve/d1e139655191155836dcff0b7070c0538a0cce2c/sound.fp16.onnx",
+    "sha256": "66ca447ef4bbfd496e0d7ebef0fa604a6bbd26d95d2f125f7683b4a2ba32c092"
+  },
+  {
+    "path": "bgmtts3_fast/text.fp16.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3-fast/resolve/d1e139655191155836dcff0b7070c0538a0cce2c/text.fp16.onnx",
+    "sha256": "5195cf46fee610e54097c819b6fc626e6a6cdaf6c1506990be638df471ba05fc"
+  },
+  {
+    "path": "bgmtts3/stress_small.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/stress_small.onnx",
+    "sha256": "608529df8a9050bb18e2c2ba586b0d5bc7aa095ad91cf0c470b20d3cfef6f5c8"
+  },
+  {
+    "path": "bgmtts3_fast/stress_small.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3-fast/resolve/d1e139655191155836dcff0b7070c0538a0cce2c/stress_small.onnx",
+    "sha256": "608529df8a9050bb18e2c2ba586b0d5bc7aa095ad91cf0c470b20d3cfef6f5c8"
+  },
+  {
+    "path": "bgmtts3/decoder.mix.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/decoder.mix.onnx",
+    "sha256": "1c91cc599898db507220a416168a0c067735b6e2509c9eee23ee0ca5844c0d38"
+  },
+  {
+    "path": "bgmtts3/text.fp16.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/text.fp16.onnx",
+    "sha256": "a716b9d901e762f11a0b65bb701318ab7bdde9d925413ad3dba2fb25a6cfd27f"
+  },
+  {
+    "path": "bgmtts3/prosody.fp16.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/prosody.fp16.onnx",
+    "sha256": "ecb17a46010c1ece57dcbdc9e9dfc641d637fb765b6fe9d8242f4c020afb6a4b"
+  },
+  {
+    "path": "bgmtts3/bgmtts3-0.1.1-py3-none-any.whl",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/bgmtts3-0.1.1-py3-none-any.whl",
+    "sha256": "66eed2d1b9fe93ccedffe69e0e1c5a1edbf7f334b813e8e09b4637767b60718b"
+  },
+  {
+    "path": "bgmtts3_fast/bgmtts3_fast-0.2.0-py3-none-any.whl",
+    "url": "https://huggingface.co/monydochev/bgmtts3-fast/resolve/d1e139655191155836dcff0b7070c0538a0cce2c/bgmtts3_fast-0.2.0-py3-none-any.whl",
+    "sha256": "0426ca534665e61dacb89273a78bc2ac329a17a52a0de6be7bd53c409086ee29"
+  },
+  {
+    "path": "bgmtts3/README.md",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/README.md",
+    "sha256": "5be832c46ac233490eaff651f1f0f9f55464769b27d5ad05c8d173094863845a"
+  },
+  {
+    "path": "bgmtts3_fast/README.md",
+    "url": "https://huggingface.co/monydochev/bgmtts3-fast/resolve/d1e139655191155836dcff0b7070c0538a0cce2c/README.md",
+    "sha256": "8d4468a82abe06e40012d12aefa555117452a7d4d361afffc00a4f528f98392a"
+  },
+  {
+    "path": "bgmtts3_fast/LICENSE",
+    "url": "https://huggingface.co/monydochev/bgmtts3-fast/resolve/d1e139655191155836dcff0b7070c0538a0cce2c/LICENSE",
+    "sha256": "6fd2dc3d516e58c6939d6f2d9dd4f3475bfae63952daed1f93123226389f8ca1"
+  },
+  {
+    "path": "bgmtts3/LICENSE",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/LICENSE",
+    "sha256": "6baa8d18edf5ddcadca20e23a80daaf4d262b97ae58105029afe7ded60ad953b"
+  },
+  {
+    "path": "bgmtts3/voices.json",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/voices.json",
+    "sha256": "9dbdeefdfe43fa249ad72233a0b0ea4f1badc8fa08e15101e862fd6e8d39abed"
+  },
+  {
+    "path": "bgmtts3/model.json",
+    "url": "https://huggingface.co/monydochev/bgmtts3/resolve/0aaccbe5fecad26040336184acaf0697d750bde0/model.json",
+    "sha256": "a9cf3c4aff6c90cdbc20099400c8ea9ee651c3b68b04a210fccf8f8a9159568c"
+  },
+  {
+    "path": "bgmtts/LICENSE",
+    "url": "https://huggingface.co/monydochev/bgmtts/resolve/ab2c14f57baddbf6364a3d734555210df9bde4c1/LICENSE",
+    "sha256": "6baa8d18edf5ddcadca20e23a80daaf4d262b97ae58105029afe7ded60ad953b"
+  },
+  {
+    "path": "bgmtts/bgmtts-0.3.2-py3-none-any.whl",
+    "url": "https://huggingface.co/monydochev/bgmtts/resolve/ab2c14f57baddbf6364a3d734555210df9bde4c1/bgmtts-0.3.2-py3-none-any.whl",
+    "sha256": "2d59671be1aea757316e21396b9977194ed053797d426a41438189d581a60f48"
+  },
+  {
+    "path": "bgmtts/decoder.int8.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts/resolve/ab2c14f57baddbf6364a3d734555210df9bde4c1/decoder.int8.onnx",
+    "sha256": "f2e99b82dd11496a70b982754d73af21e28f004e68944d6d816755db58ed4169"
+  },
+  {
+    "path": "bgmtts/stress_small.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts/resolve/ab2c14f57baddbf6364a3d734555210df9bde4c1/stress_small.onnx",
+    "sha256": "608529df8a9050bb18e2c2ba586b0d5bc7aa095ad91cf0c470b20d3cfef6f5c8"
+  },
+  {
+    "path": "bgmtts/text.int8.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts/resolve/ab2c14f57baddbf6364a3d734555210df9bde4c1/text.int8.onnx",
+    "sha256": "86fdbb36cbc359360f94dd4b9ca253f064c7195b630457d1764ce3f530ce9a37"
+  },
+  {
+    "path": "bgmtts2/stress_small.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts2/resolve/b5385e1f0ed732bcff7d3172445de6f0f3650787/stress_small.onnx",
+    "sha256": "608529df8a9050bb18e2c2ba586b0d5bc7aa095ad91cf0c470b20d3cfef6f5c8"
+  },
+  {
+    "path": "bgmtts2/decoder.mix.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts2/resolve/b5385e1f0ed732bcff7d3172445de6f0f3650787/decoder.mix.onnx",
+    "sha256": "777e6d3c82a9ccfa9f9ef2d9766d85d3bdd7330955447fd3835c8576b8465103"
+  },
+  {
+    "path": "bgmtts2/text.fp16.onnx",
+    "url": "https://huggingface.co/monydochev/bgmtts2/resolve/b5385e1f0ed732bcff7d3172445de6f0f3650787/text.fp16.onnx",
+    "sha256": "c15474d6576b480438502b0225dc94c20536b4df3e77ed5470d349c1c3e0a598"
+  },
+  {
+    "path": "bgmtts2/bgmtts2-0.4.9-py3-none-any.whl",
+    "url": "https://huggingface.co/monydochev/bgmtts2/resolve/b5385e1f0ed732bcff7d3172445de6f0f3650787/bgmtts2-0.4.9-py3-none-any.whl",
+    "sha256": "3aa406ed1999b8b3abf35776b8c3f1fc2256cf3ff1783a1fceea1bdb7b5e7ffa"
+  },
+  {
+    "path": "bgmtts2/README.md",
+    "url": "https://huggingface.co/monydochev/bgmtts2/resolve/b5385e1f0ed732bcff7d3172445de6f0f3650787/README.md",
+    "sha256": "324bcff47d44f64a160105c1a8a05eff7de98b94239473118340f808c7bcf90d"
+  },
+  {
+    "path": "bgmtts2/LICENSE",
+    "url": "https://huggingface.co/monydochev/bgmtts2/resolve/b5385e1f0ed732bcff7d3172445de6f0f3650787/LICENSE",
+    "sha256": "6baa8d18edf5ddcadca20e23a80daaf4d262b97ae58105029afe7ded60ad953b"
+  }
+]
