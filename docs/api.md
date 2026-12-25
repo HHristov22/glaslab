@@ -1,0 +1,8 @@
+All routes under /api. JSON except multipart & audio. Error detail Bulgarian string.
+GET /state returns
+{ready:boolean (baseline demo), voices:[{id,name,language,description,origin,active:string|null}],prompts:[{id,split,display_text,spoken_text}],recordings:[{id,voice_id,prompt_id,spoken_text,normalized,duration:number seconds,issues:string[] Bulgarian,accepted:boolean}],datasets:[{id,voice_id,count:number}],jobs:[{id,voice_id,dataset_id,device,epochs,batch_size,base,status:queued|running|stopping|stopped|failed|completed,progress:{step?,epoch?,loss?,seconds?,checkpoint?,error?}}],versions:[{voice_id,revision,approved:boolean}]}
+POST /voices {id,name,language:'bg',description,origin} (origin free text confirming consent), preseed hristo_bg. PATCH /voices/{id} same except id. DELETE /voices/{id}.
+POST /recordings multipart voice_id,prompt_id,spoken_text,file -> recording auto accepted if issues empty. POST /recordings/{id}/accept for manual override. DELETE /recordings/{id}. GET /recordings/{id}/audio. Batch import loop in client.
+POST /datasets {voice_id} -> dataset. POST /jobs {voice_id,dataset_id,base:'dimitar'|'scratch',device:'cpu'|'cuda'|'mps',epochs,batch_size} -> job. Output private/runs/{id}. POST /jobs/{id}/stop or /resume.
+GET /demo WAV. POST /compare {revision:'dimitar' or version revision,prompt_id:evaluation prompt ID} -> WAV headers X-Latency-Ms X-RTF. POST /ratings {revision,prompt_id,naturalness,similarity,stress,clarity} 1-5. POST /preview {revision,text} -> WAV.
+POST /versions/{revision}/approve or /activate (also rollback). GET /versions/{revision}/download zip. POST /voices/{id}/deactivate.
