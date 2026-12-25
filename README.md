@@ -16,12 +16,12 @@ Use the lowercase API name as the `voice` value in your request.
 
 | Name | Sample | API name |
 |---|---|---|
-| [Явор](src/glaslab/samples/yavor.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/yavor.mp3" aria-label="Явор"></audio> | `yavor` |
-| [Ники](src/glaslab/samples/niki.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/niki.mp3" aria-label="Ники"></audio> | `niki` |
-| [Иво](src/glaslab/samples/ivo.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/ivo.mp3" aria-label="Иво"></audio> | `ivo` |
-| [Лора](src/glaslab/samples/lora.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/lora.mp3" aria-label="Лора"></audio> | `lora` |
-| [Вера](src/glaslab/samples/vera.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/vera.mp3" aria-label="Вера"></audio> | `vera` |
-| [Сияна](src/glaslab/samples/siyana.mp3) | <audio controls preload="metadata" src="src/glaslab/samples/siyana.mp3" aria-label="Сияна"></audio> | `siyana` |
+| Явор | [▶ Listen](src/glaslab/samples/yavor.mp3) | `yavor` |
+| Ники | [▶ Listen](src/glaslab/samples/niki.mp3) | `niki` |
+| Иво | [▶ Listen](src/glaslab/samples/ivo.mp3) | `ivo` |
+| Лора | [▶ Listen](src/glaslab/samples/lora.mp3) | `lora` |
+| Вера | [▶ Listen](src/glaslab/samples/vera.mp3) | `vera` |
+| Сияна | [▶ Listen](src/glaslab/samples/siyana.mp3) | `siyana` |
 
 ## curl
 

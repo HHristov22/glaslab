@@ -216,11 +216,7 @@ def test_local_samples(client, monkeypatch):
     for voice in client.get("/v1/voices").json():
         path = f"src/glaslab/samples/{voice['id']}.mp3"
         name = voice["name"]
-        assert f"| [{name}]({path}) | <audio" in readme
-        assert (
-            f'<audio controls preload="metadata" src="{path}" aria-label="{name}"></audio>'
-            in readme
-        )
+        assert f"| {name} | [▶ Listen]({path}) | `{voice['id']}` |" in readme
         response = client.get(voice["sample"])
         assert response.headers["content-type"] == "audio/mpeg"
         assert response.content == (root / path).read_bytes()
