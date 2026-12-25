@@ -16,12 +16,12 @@ Unmute the player to hear each sample. Use the lowercase API name as the `voice`
 
 | Name | Sample | API name |
 |---|---|---|
-| Явор | https://github.com/user-attachments/assets/cf8264f7-f97e-4744-a9b1-b7acf129cf0d | `yavor` |
-| Ники | https://github.com/user-attachments/assets/2de5c050-385a-404a-8744-ce19ca887d14 | `niki` |
-| Иво | https://github.com/user-attachments/assets/cafa9f6c-ebb2-4a09-b2d2-f55f8ce48eb1 | `ivo` |
-| Лора | https://github.com/user-attachments/assets/8724e6bb-ca78-4c6f-aa92-f7d0f3a0dd93 | `lora` |
-| Вера | https://github.com/user-attachments/assets/a478315c-20ef-406e-9e65-9273b91bdca1 | `vera` |
-| Сияна | https://github.com/user-attachments/assets/04d64935-f20d-4225-a2bf-b5698cb4d85a | `siyana` |
+| Явор | https://github.com/user-attachments/assets/b8600a5b-69d8-4d42-83a4-b0bc96f8c05d | `yavor` |
+| Ники | https://github.com/user-attachments/assets/a72906e5-2bf2-44c5-adba-2252d4a007a0 | `niki` |
+| Иво | https://github.com/user-attachments/assets/2c74dadf-ff8f-45d7-a8f7-dddec9d58b4d | `ivo` |
+| Лора | https://github.com/user-attachments/assets/b73ae8d3-7430-4b62-a3b9-ec22c31b1147 | `lora` |
+| Вера | https://github.com/user-attachments/assets/811cfdcc-3a1d-4212-8625-e0c028d33833 | `vera` |
+| Сияна | https://github.com/user-attachments/assets/1a0b13ba-da89-4730-b923-1de71bcfeeff | `siyana` |
 
 ## curl
 
