@@ -6,3 +6,5 @@ POST /recordings multipart voice_id,prompt_id,spoken_text,file -> recording auto
 POST /datasets {voice_id} -> dataset. POST /jobs {voice_id,dataset_id,base:'dimitar'|'scratch',device:'cpu'|'cuda'|'mps',epochs,batch_size} -> job. Output private/runs/{id}. POST /jobs/{id}/stop or /resume.
 GET /demo WAV. POST /compare {revision:'dimitar' or version revision,prompt_id:evaluation prompt ID} -> WAV headers X-Latency-Ms X-RTF. POST /ratings {revision,prompt_id,naturalness,similarity,stress,clarity} 1-5. POST /preview {revision,text} -> WAV.
 POST /versions/{revision}/approve or /activate (also rollback). GET /versions/{revision}/download zip. POST /voices/{id}/deactivate.
+
+Voice payloads accept an optional avatar string up to 12 characters. PATCH /recordings/{id} {spoken_text} resets acceptance until review. POST /prompts {voice_id,display_text,spoken_text} adds a private training prompt, returned in state with voice_id. Filter custom prompts by voice_id. Shared evaluation prompts cannot be added as training texts.

@@ -16,7 +16,17 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import inference
 from corpus import decode, identity, normalize, prompts, snapshot
-from storage import DATA, datasets, db, jobs, ratings, recordings, versions, voices
+from storage import (
+    DATA,
+    custom_prompts,
+    datasets,
+    db,
+    jobs,
+    ratings,
+    recordings,
+    versions,
+    voices,
+)
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
@@ -149,7 +159,11 @@ def state():
             j["progress"] = progress(j["id"])
             if j["error"]:
                 j["progress"]["error"] = j["error"]
-        return dict(result, ready=ready(), prompts=list(prompts.values()))
+        return dict(
+            result,
+            ready=ready(),
+            prompts=list(prompts.values()) + rows(c, custom_prompts),
+        )
 
 
 @app.get("/api/demo")
@@ -221,8 +235,46 @@ def remove_voice(id: str):
     return {"deleted": True}
 
 
-def transcription(prompt_id, spoken_text):
-    require(prompt_id in prompts, "Непозната реплика.", 422)
+class CustomPrompt(Data):
+    voice_id: str
+    display_text: str = Field(min_length=1, max_length=500)
+    spoken_text: str = Field(min_length=1, max_length=500)
+
+
+@app.post("/api/prompts")
+def add_prompt(body: CustomPrompt):
+    key = identity(body.spoken_text)
+    require(key and "|" not in body.spoken_text, "Проверете текста.", 422)
+    reserved = {
+        identity(p[k])
+        for p in prompts.values()
+        for k in ("display_text", "spoken_text")
+    }
+    require(
+        not {key, identity(body.display_text)} & reserved,
+        "Тази реплика вече е в основния списък.",
+        409,
+    )
+    with db.begin() as c:
+        get(c, voices, body.voice_id, True)
+        id = "custom_" + uid()
+        c.execute(
+            custom_prompts.insert().values(
+                id=id, split="train", canonical=key, **body.model_dump()
+            )
+        )
+        return get(c, custom_prompts, id)
+
+
+def lookup(c, voice_id, prompt_id):
+    if prompt_id in prompts:
+        return prompts[prompt_id]
+    prompt = get(c, custom_prompts, prompt_id)
+    require(prompt["voice_id"] == voice_id, "Репликата е на друг глас.", 409)
+    return prompt
+
+
+def transcription(prompt, spoken_text):
     value = normalize(spoken_text)
     require(
         0 < len(value) <= 500 and identity(value) and "|" not in value,
@@ -232,7 +284,7 @@ def transcription(prompt_id, spoken_text):
     return {
         "spoken_text": spoken_text,
         "normalized": value,
-        "display_text": prompts[prompt_id]["display_text"],
+        "display_text": prompt["display_text"],
     }
 
 
@@ -266,14 +318,16 @@ def record(
     prompt_id: str = Form(),
     spoken_text: str = Form(),
 ):
-    fields = transcription(prompt_id, spoken_text)
+    with db.connect() as c:
+        prompt = lookup(c, voice_id, prompt_id)
+    fields = transcription(prompt, spoken_text)
     raw = file.file.read(31000001)
     require(len(raw) <= 31000000, "Файлът е твърде голям.", 413)
     try:
         wav, info = decode(raw)
     except ValueError as e:
         raise HTTPException(422, str(e))
-    if fields["normalized"] != prompts[prompt_id]["spoken_text"]:
+    if fields["normalized"] != prompt["spoken_text"]:
         info["issues"].append(mismatch)
     id = uid()
     folder = DATA / "recordings" / id
@@ -304,9 +358,10 @@ class Transcript(Data):
 def correct(id: str, body: Transcript):
     with db.begin() as c:
         row = get(c, recordings, id, True)
-        fields = transcription(row["prompt_id"], body.spoken_text)
+        prompt = lookup(c, row["voice_id"], row["prompt_id"])
+        fields = transcription(prompt, body.spoken_text)
         issues = [i for i in row["issues"] if i != mismatch]
-        if fields["normalized"] != prompts[row["prompt_id"]]["spoken_text"]:
+        if fields["normalized"] != prompt["spoken_text"]:
             issues.append(mismatch)
         c.execute(
             update(recordings)

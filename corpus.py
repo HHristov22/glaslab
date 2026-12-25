@@ -125,7 +125,11 @@ def snapshot(folder, source, rows, voice):
     records = []
     seen = set()
     for row in rows:
-        prompt = prompts[row["prompt_id"]]
+        prompt = (
+            {"split": "train"}
+            if row["prompt_id"].startswith("custom_")
+            else prompts[row["prompt_id"]]
+        )
         key = identity(row["normalized"])
         if key in seen or (prompt["split"] == "train" and key in held_out):
             raise ValueError(

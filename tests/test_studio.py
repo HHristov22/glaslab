@@ -167,3 +167,24 @@ def test_two_families(client):
         == 403
     )
     assert client.get("/api/state", headers={"Host": "example.org"}).status_code == 400
+
+
+def test_custom_script(client):
+    payload = {
+        "voice_id": "alpha",
+        "display_text": "Виждам 2 ябълки.",
+        "spoken_text": "Виждам две ябълки.",
+    }
+    prompt = client.post("/api/prompts", json=payload).json()
+    assert client.post("/api/prompts", json=payload).status_code == 409
+    assert (
+        client.post(
+            "/api/prompts",
+            json={**payload, "spoken_text": corpus.prompts["bg015"]["spoken_text"]},
+        ).status_code
+        == 409
+    )
+    assert upload(client, id=prompt["id"], text=payload["spoken_text"]).json()[
+        "accepted"
+    ]
+    assert client.post("/api/datasets", json={"voice_id": "alpha"}).json()["count"] == 1

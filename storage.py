@@ -105,3 +105,13 @@ ratings = table(
     C("stress", Integer),
     C("clarity", Integer),
 )
+
+custom_prompts = table(
+    "custom_prompts",
+    owner(),
+    C("display_text", S, nullable=False),
+    C("spoken_text", S, nullable=False),
+    C("split", S, nullable=False),
+    C("canonical", S, nullable=False),
+    UniqueConstraint("voice_id", "canonical"),
+)
